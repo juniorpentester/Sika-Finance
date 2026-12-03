@@ -1,0 +1,75 @@
+/* 1. Import the Inter font for that modern, clean look */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* 2. Import Tailwind CSS v4 */
+@import "tailwindcss";
+
+/* 3. Import daisyUI v5 as a plugin and define the theme*/
+@plugin "daisyui" {
+  themes: sika --default;
+}
+
+/* 4. Define the custom colors for the 'sika' theme */
+@plugin "daisyui/theme" {
+  name: "sika";
+  default: true;
+
+  /*Sika color palette using css variables*/
+
+  --color-base-100: #ffffff; /* Card backgrounds */
+  --color-base-200: #f9f7f3; /* Page background (Warm off-white) */
+  --color-base-300: #e5e7eb; /* Borders */
+  --color-base-content: #2d2a26; /* Main text color */
+
+  --color-primary: #0b3b24; /* Deep Forest Green */
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #f97316; /* Terracotta (for the Victory button) */
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #10b981; /* Emerald (for success/savings) */
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #2d2a26;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #3abff8;
+  --color-success: #10b981;
+  --color-warning: #fbbf24; /* Gold (for Pro features) */
+  --color-error: #b5443a; /* Critical risk */
+
+  /* Modern rounded corners */
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+}
+
+/* 5. Global Base Styles */
+@layer base {
+  body {
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom Scrollbar for a premium feel */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #e5e7eb;
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #d1d5db;
+  }
+}
+
+/*
+-webkit- : It is a vendor prefix used to tell the browser's rendering engine to apply a specific CSS rule.
+
+*/
