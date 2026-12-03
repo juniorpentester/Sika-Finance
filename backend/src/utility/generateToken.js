@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 const generateTokenAndSetCookie = (userId, res) => {
   // 1. Generate the token (expires in 8 days)
   const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, {
-    expiresIn: "8d",
+    expiresIn: "7d",
   });
 
   // 2. Set the cookie on the response
