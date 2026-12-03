@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 
 // This generates the token AND attaches it to the response as an HTTP-Only cookie
 const generateTokenAndSetCookie = (userId, res) => {
-  // 1. Generate the token (expires in 8 days)
+  // 1. Generate the token (expires in 7 days)
   const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });

@@ -10,6 +10,7 @@ import victoryRoute from "./src/routes/victoryRoutes.js";
 import path from "path";
 
 const app = express();
+app.set("trust proxy", 1);
 dotenv.config();
 
 const PORT = process.env.PORT;
