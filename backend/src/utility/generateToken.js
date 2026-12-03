@@ -11,9 +11,9 @@ const generateTokenAndSetCookie = (userId, res) => {
   res.cookie("jwt", token, {
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
     httpOnly: true, // Prevents XSS (JavaScript cannot read this cookie)
-    sameSite: "none", // Prevents CSRF (Cookie only sent from same origin)
-    // secure: process.env.NODE_ENV === "production", // Only send over HTTPS in production
-    secure: true, // Only send over HTTPS in production
+    sameSite: "lax", // Prevents CSRF (Cookie only sent from same origin)
+    secure: process.env.NODE_ENV === "production", // Only send over HTTPS in production
+    // secure: true, // Only send over HTTPS in production
   });
 };
 
