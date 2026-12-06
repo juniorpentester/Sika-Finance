@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 import { LayoutDashboard, Target, Sparkles } from "lucide-react";
 import Sidebar from "../../components/layout/Sidebar";
 import Topbar from "../../components/layout/Topbar";
-import CoachWidget from "../../components/dashboard/CoachWidget"; // <--- IMPORT HERE
+import CoachWidget from "../../components/personaldashboard/CoachWidget"; // <--- IMPORT HERE
 
 const PersonalLayout = () => {
   const navItems = [
