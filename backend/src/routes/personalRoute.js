@@ -10,7 +10,7 @@ import {
   fundGoal,
   getAvailableFreeMoney,
 } from "../controller/personalController.js";
-import { getPersonalCoachAdvice } from "../controllers/coachController.js";
+import { getPersonalCoachAdvice } from "../controller/coachController.js";
 
 const router = express.Router();
 
