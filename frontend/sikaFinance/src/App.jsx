@@ -14,6 +14,7 @@ import PersonalLayout from "./pages/personal/PersonalLayout";
 import PersonalOverview from "./pages/personal/PersonalOverview";
 import PersonalProjects from "./pages/personal/PersonalProjects";
 import PersonalVictories from "./pages/personal/PersonalVictories";
+import PersonalLearn from "./pages/personal/PersonalLearn";
 
 // Business Layout & Pages
 import BusinessLayout from "./pages/business/BusinessLayout";
@@ -77,6 +78,7 @@ function App() {
         <Route path="overview" element={<PersonalOverview />} />
         <Route path="projects" element={<PersonalProjects />} />
         <Route path="victories" element={<PersonalVictories />} />
+        <Route path="learn" element={<PersonalLearn />} />
       </Route>
 
       {/* BUSINESS SPACE */}

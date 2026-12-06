@@ -10,6 +10,7 @@ import {
   fundGoal,
   getAvailableFreeMoney,
 } from "../controller/personalController.js";
+import { getPersonalCoachAdvice } from "../controllers/coachController.js";
 
 const router = express.Router();
 
@@ -36,5 +37,7 @@ router.put("/goals/:id/fund", protect, fundGoal);
 
 //route to get available free money
 router.get("/free-money", protect, getAvailableFreeMoney);
+
+router.get("/coach", protect, getPersonalCoachAdvice);
 
 export default router;
