@@ -19,6 +19,9 @@ router.post("/", protect, createTransactions);
 //GET ALL TRANSACTIONS
 router.get("/", protect, getAllTransactions);
 
+// GET BUSINESS STATS
+router.get("/stats", protect, getBusinessStats);
+
 //GET A TRANSACTION BY ID
 router.get("/:id", protect, getSpecificTransaction);
 
@@ -28,7 +31,5 @@ router.put("/:id", protect, updateTransaction);
 //DELETE A TRANSACTION BY ID
 router.delete("/:id", protect, deleteTransaction);
 
-// GET BUSINESS STATS
-router.get("/stats", protect, getBusinessStats);
 //export the route
 export default router;

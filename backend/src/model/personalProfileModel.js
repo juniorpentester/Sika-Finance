@@ -15,6 +15,7 @@ const personalProfileSchema = new mongoose.Schema(
       },
     ],
     virtualSavings: { type: Number, default: 0 },
+    projectWalletBalance: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

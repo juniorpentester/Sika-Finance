@@ -74,9 +74,9 @@ const StepCharges = ({
 
       {/* List of added charges */}
       <div className="space-y-2 mb-4">
-        {fixedCharges.map((charge) => (
+        {fixedCharges.map((charge, index) => (
           <div
-            key={charge.id}
+            key={charge.id || index}
             className="flex justify-between items-center bg-base-200/50 p-3 rounded-lg"
           >
             <span className="text-sm font-medium text-base-content">

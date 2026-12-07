@@ -21,6 +21,7 @@ import BusinessLayout from "./pages/business/BusinessLayout";
 import BusinessOverview from "./pages/business/BusinessOverview";
 import BusinessReceivables from "./pages/business/BusinessReceivables";
 import BusinessPayables from "./pages/business/BusinessPayables";
+import BusinessLearn from "./pages/business/BusinessLearn";
 
 // --- THE BOUNCER ---
 // This component wraps any page that requires a login.
@@ -94,6 +95,7 @@ function App() {
         <Route path="overview" element={<BusinessOverview />} />
         <Route path="receivables" element={<BusinessReceivables />} />
         <Route path="payables" element={<BusinessPayables />} />
+        <Route path="learn" element={<BusinessLearn />} />
       </Route>
 
       {/* DEFAULT REDIRECTS */}

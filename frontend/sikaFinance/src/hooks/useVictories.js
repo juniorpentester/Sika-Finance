@@ -9,7 +9,6 @@ export const useVictories = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch stats and history on mount
   const fetchVictories = async () => {
     try {
       const response = await api.get("/victories");
@@ -27,19 +26,37 @@ export const useVictories = () => {
     fetchVictories();
   }, []);
 
-  // Add a new victory
   const addNewVictory = async (description, amount) => {
     setIsSubmitting(true);
     try {
       await api.post("/victories", { description, amount: Number(amount) });
       toast.success(`Amazing! You protected ${amount} GHS! 🎉`);
-      await fetchVictories(); // Refresh the data to update the streak and totals
+      await fetchVictories();
       return true;
     } catch (error) {
       toast.error("Failed to log victory.");
       return false;
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const removeVictory = async (id) => {
+    // 1. OPTIMISTIC UPDATE: Remove from UI immediately
+    const previousVictories = [...victories];
+    setVictories(victories.filter((v) => v._id !== id));
+
+    try {
+      // 2. Send delete request to backend
+      await api.delete(`/victories/${id}`);
+      toast.success("Victory removed.");
+
+      // 3. Re-fetch to recalculate the streak and total protected accurately
+      await fetchVictories();
+    } catch (error) {
+      // If the backend fails, revert the UI
+      setVictories(previousVictories);
+      toast.error("Failed to delete victory.");
     }
   };
 
@@ -50,5 +67,6 @@ export const useVictories = () => {
     isLoading,
     isSubmitting,
     addNewVictory,
+    removeVictory,
   };
 };

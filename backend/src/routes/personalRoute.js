@@ -9,6 +9,7 @@ import {
   deleteGoal,
   fundGoal,
   getAvailableFreeMoney,
+  transferToInvestment,
 } from "../controller/personalController.js";
 import { getPersonalCoachAdvice } from "../controller/coachController.js";
 
@@ -39,5 +40,7 @@ router.put("/goals/:id/fund", protect, fundGoal);
 router.get("/free-money", protect, getAvailableFreeMoney);
 
 router.get("/coach", protect, getPersonalCoachAdvice);
+
+router.post("/transfer-investment", protect, transferToInvestment);
 
 export default router;

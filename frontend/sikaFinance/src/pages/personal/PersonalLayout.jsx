@@ -1,8 +1,9 @@
 import { Outlet } from "react-router-dom";
-import { LayoutDashboard, Target, Sparkles } from "lucide-react";
+// 1. IMPORT THE GRADUATION CAP ICON
+import { LayoutDashboard, Target, Sparkles, GraduationCap } from "lucide-react";
 import Sidebar from "../../components/layout/Sidebar";
 import Topbar from "../../components/layout/Topbar";
-import CoachWidget from "../../components/personaldashboard/CoachWidget"; // <--- IMPORT HERE
+import CoachWidget from "../../components/personaldashboard/CoachWidget";
 
 const PersonalLayout = () => {
   const navItems = [
@@ -21,6 +22,12 @@ const PersonalLayout = () => {
       path: "/personal/victories",
       icon: <Sparkles size={20} />,
     },
+    // 2. ADD THE NEW PAGE TO THE ARRAY
+    {
+      name: "Learn & Grow",
+      path: "/personal/learn",
+      icon: <GraduationCap size={20} />,
+    },
   ];
 
   return (
@@ -38,7 +45,7 @@ const PersonalLayout = () => {
         </main>
       </div>
 
-      {/* THE COACH FLOATING WIDGET */}
+      {/* 3. THE COACH WIDGET */}
       <CoachWidget />
     </div>
   );

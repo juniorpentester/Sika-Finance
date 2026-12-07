@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import { LayoutDashboard, Users, CreditCard } from "lucide-react";
+import { LayoutDashboard, Users, CreditCard, BookOpen } from "lucide-react";
 import Sidebar from "../../components/layout/Sidebar";
 import Topbar from "../../components/layout/Topbar";
 
@@ -19,6 +19,12 @@ const BusinessLayout = () => {
       name: "Payables",
       path: "/business/payables",
       icon: <CreditCard size={20} />,
+    },
+
+    {
+      name: "Learn & Grow",
+      path: "/business/learn",
+      icon: <BookOpen size={20} />,
     },
   ];
 

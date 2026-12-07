@@ -95,6 +95,21 @@ export const useGoals = () => {
     }
   };
 
+  const transferToInvestment = async (amount) => {
+    setIsSubmitting(true);
+    try {
+      await api.post("/personal/transfer-investment", { amount });
+      toast.success(`Transferred ${amount} GHS to your Investment Fund!`);
+      await fetchData();
+      return true;
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Transfer failed.");
+      return false;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
   return {
     goals,
     balanceData,
@@ -104,5 +119,6 @@ export const useGoals = () => {
     editGoal,
     removeGoal,
     fundGoal,
+    transferToInvestment,
   };
 };

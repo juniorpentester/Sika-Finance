@@ -138,14 +138,24 @@ export const fundGoal = async (req, res) => {
     const goal = await PersonalGoal.findById(req.params.id);
 
     if (!goal) return res.status(404).json({ message: "Goal not found" });
-    if (goal.userId.toString() !== req.user._id.toString()) {
+    if (goal.userId.toString() !== req.user._id.toString())
       return res.status(401).json({ message: "Not authorized" });
-    }
 
-    // Add the amount to the saved amount
+    // Calculate the current month and year
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1; // 0-indexed, so +1
+    const currentYear = now.getFullYear();
+
+    // Update total saved
     goal.savedAmount += Number(amount);
 
-    // Optional: If saved amount >= target, mark as purchased
+    // Add to the monthly log
+    goal.allocations.push({
+      amount: Number(amount),
+      month: currentMonth,
+      year: currentYear,
+    });
+
     if (goal.savedAmount >= goal.targetAmount) {
       goal.isPurchased = true;
     }
@@ -160,11 +170,10 @@ export const fundGoal = async (req, res) => {
 // @desc    Get the calculated free money available for projects
 export const getAvailableFreeMoney = async (req, res) => {
   try {
-    // 1. Get the user's profile
     const profile = await PersonalProfile.findOne({ userId: req.user._id });
     if (!profile) return res.status(404).json({ message: "Profile not found" });
 
-    // 2. Calculate Total Free Money (Income - 20% Protection - Fixed Charges)
+    // 1. Calculate this month's total free money
     const protection = profile.monthlyIncome * 0.2;
     const totalCharges = profile.fixedCharges.reduce(
       (sum, c) => sum + c.amount,
@@ -175,21 +184,86 @@ export const getAvailableFreeMoney = async (req, res) => {
       profile.monthlyIncome - protection - totalCharges,
     );
 
-    // 3. Get all goals to see how much has already been allocated
+    // 2. Get goals to see what has been allocated THIS month
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+
     const goals = await PersonalGoal.find({ userId: req.user._id });
-    const totalAllocated = goals.reduce(
-      (sum, goal) => sum + (goal.savedAmount || 0),
+    let totalAllocatedThisMonth = 0;
+    goals.forEach((goal) => {
+      goal.allocations.forEach((alloc) => {
+        if (alloc.month === currentMonth && alloc.year === currentYear) {
+          totalAllocatedThisMonth += alloc.amount;
+        }
+      });
+    });
+
+    // 3. Current available from this month's income
+    const currentMonthAvailable = Math.max(
       0,
+      totalFreeMoney - totalAllocatedThisMonth,
     );
 
-    // 4. Calculate available
-    const available = Math.max(0, totalFreeMoney - totalAllocated);
+    // 4. Total available = This month's available + Project Wallet Balance (leftovers)
+    const totalAvailable = currentMonthAvailable + profile.projectWalletBalance;
 
     res.json({
       totalFreeMoney,
-      totalAllocated,
-      available,
+      totalAllocated: totalAllocatedThisMonth,
+      available: totalAvailable,
+      walletBalance: profile.projectWalletBalance, // Send the wallet balance too
     });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Transfer Project Wallet to Investment Goal
+export const transferToInvestment = async (req, res) => {
+  try {
+    const { amount } = req.body;
+    const profile = await PersonalProfile.findOne({ userId: req.user._id });
+
+    if (!profile) return res.status(404).json({ message: "Profile not found" });
+    if (amount > profile.projectWalletBalance) {
+      return res
+        .status(400)
+        .json({ message: "Not enough funds in Project Wallet" });
+    }
+
+    // 1. Deduct from wallet
+    profile.projectWalletBalance -= Number(amount);
+    await profile.save();
+
+    // 2. Find or create Investment Goal
+    let investmentGoal = await PersonalGoal.findOne({
+      userId: req.user._id,
+      title: "Investment Fund",
+    });
+    if (!investmentGoal) {
+      investmentGoal = await PersonalGoal.create({
+        userId: req.user._id,
+        title: "Investment Fund",
+        targetAmount: 1000000,
+        isNecessity: true,
+        isImportant: true,
+        timeFrame: "custom_long_term",
+        customMonths: 120,
+      });
+    }
+
+    // 3. Add to investment goal
+    const now = new Date();
+    investmentGoal.savedAmount += Number(amount);
+    investmentGoal.allocations.push({
+      amount: Number(amount),
+      month: now.getMonth() + 1,
+      year: now.getFullYear(),
+    });
+    await investmentGoal.save();
+
+    res.json({ message: "Successfully transferred to Investment Fund!" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

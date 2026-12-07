@@ -6,9 +6,18 @@ import TransactionModal from "../../components/businessdashboard/TransactionModa
 import LegalNoticeModal from "../../components/businessdashboard/LegalNoticeModal";
 
 const BusinessReceivables = () => {
-  const { transactions, stats, isLoading, isSubmitting, addTransaction } =
-    useBusiness();
+  const {
+    transactions,
+    stats,
+    isLoading,
+    isSubmitting,
+    addTransaction,
+    editTransaction,
+    removeTransaction,
+  } = useBusiness();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState(null);
   const [legalNoticeTarget, setLegalNoticeTarget] = useState(null);
 
   const receivables = transactions.filter((t) => t.type === "receivable");
@@ -18,8 +27,20 @@ const BusinessReceivables = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
   };
 
-  const handleOpenLegalNotice = (transaction) =>
-    setLegalNoticeTarget(transaction);
+  const handleOpenCreate = () => {
+    setEditingTransaction(null);
+    setIsModalOpen(true);
+  };
+  const handleOpenEdit = (t) => {
+    setEditingTransaction(t);
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = (formData) => {
+    if (editingTransaction)
+      return editTransaction(editingTransaction._id, formData);
+    return addTransaction(formData);
+  };
 
   if (isLoading)
     return (
@@ -41,14 +62,12 @@ const BusinessReceivables = () => {
           </h2>
         </div>
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenCreate}
           className="btn btn-primary rounded-xl h-12 px-6 shadow-lg shadow-primary/20"
         >
           <Plus size={18} /> Add Receivable
         </button>
       </div>
-
-      {/* REMOVED the ProUpsellBanner */}
 
       <div className="bg-white rounded-3xl shadow-sm border border-base-300/50 overflow-hidden">
         <div className="grid grid-cols-12 gap-4 p-4 bg-base-200/50 text-xs font-semibold text-base-content/50 uppercase tracking-wider">
@@ -69,7 +88,9 @@ const BusinessReceivables = () => {
                 key={t._id}
                 transaction={t}
                 onRemind={handleRemind}
-                onLegalNotice={handleOpenLegalNotice}
+                onLegalNotice={setLegalNoticeTarget}
+                onEdit={handleOpenEdit}
+                onDelete={removeTransaction}
               />
             ))
           )}
@@ -79,9 +100,10 @@ const BusinessReceivables = () => {
       <TransactionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSubmit={addTransaction}
+        onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
         type="receivable"
+        initialData={editingTransaction}
       />
 
       <LegalNoticeModal

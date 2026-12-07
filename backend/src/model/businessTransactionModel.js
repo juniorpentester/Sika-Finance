@@ -17,6 +17,7 @@ const businessTransactionSchema = new mongoose.Schema(
       default: "low",
     },
     expectedValue: { type: Number, required: true },
+    dueDate: { type: Date, required: true },
     isPaid: { type: Boolean, default: false },
   },
   { timestamps: true },

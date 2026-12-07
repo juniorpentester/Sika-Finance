@@ -7,6 +7,7 @@ import FundGoalModal from "../../components/personaldashboard/FundGoalModal";
 import AvailableBalanceBanner from "../../components/personaldashboard/AvailableBalanceBanner";
 
 const PersonalProjects = () => {
+  // 1. Destructure all functions from the hook, including transferToInvestment
   const {
     goals,
     balanceData,
@@ -16,8 +17,10 @@ const PersonalProjects = () => {
     editGoal,
     removeGoal,
     fundGoal,
+    transferToInvestment,
   } = useGoals();
 
+  // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
   const [isFundModalOpen, setIsFundModalOpen] = useState(false);
@@ -27,10 +30,12 @@ const PersonalProjects = () => {
     setEditingGoal(null);
     setIsModalOpen(true);
   };
+
   const handleOpenEdit = (goal) => {
     setEditingGoal(goal);
     setIsModalOpen(true);
   };
+
   const handleOpenFund = (goal) => {
     setFundingGoal(goal);
     setIsFundModalOpen(true);
@@ -43,6 +48,12 @@ const PersonalProjects = () => {
 
   const handleFundSubmit = (amount) => {
     return fundGoal(fundingGoal._id, amount);
+  };
+
+  // NEW: Handler for the Investment Transfer
+  const handleTransferToInvestment = async () => {
+    // We pass the available balance to the transfer function
+    await transferToInvestment(balanceData.available);
   };
 
   if (isLoading) {
@@ -76,11 +87,15 @@ const PersonalProjects = () => {
         </button>
       </div>
 
-      {/* THE NEW BALANCE BANNER */}
-      <AvailableBalanceBanner balanceData={balanceData} />
+      {/* The Balance Banner with the new onTransfer prop */}
+      <AvailableBalanceBanner
+        balanceData={balanceData}
+        onTransfer={handleTransferToInvestment}
+        isSubmitting={isSubmitting}
+      />
 
       {/* List of Projects */}
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4 mt-6">
         {goals.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-base-300/50">
             <p className="text-base-content/50 mb-4">
@@ -106,6 +121,7 @@ const PersonalProjects = () => {
         )}
       </div>
 
+      {/* Modals */}
       <GoalModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -120,6 +136,7 @@ const PersonalProjects = () => {
         onSubmit={handleFundSubmit}
         isSubmitting={isSubmitting}
         goal={fundingGoal}
+        availableBalance={balanceData.available}
       />
     </div>
   );

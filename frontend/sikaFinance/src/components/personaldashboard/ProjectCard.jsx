@@ -1,6 +1,5 @@
 import { MoreHorizontal, Plus } from "lucide-react";
 
-// We add onFund to the props
 const ProjectCard = ({ goal, onEdit, onDelete, onFund }) => {
   // 1. Use the real saved amount from the database
   const saved = goal.savedAmount || 0;
@@ -8,7 +7,7 @@ const ProjectCard = ({ goal, onEdit, onDelete, onFund }) => {
   // 2. Calculate the actual progress
   const progress = Math.min(Math.round((saved / goal.targetAmount) * 100), 100);
 
-  // ... timeframe logic ...
+  // 3. Timeframe logic
   const standardMonthsMap = {
     this_month: 1,
     within_3_months: 3,
@@ -22,13 +21,38 @@ const ProjectCard = ({ goal, onEdit, onDelete, onFund }) => {
       : standardMonthsMap[goal.timeFrame] || 1;
   const monthlySaving = Math.round(goal.targetAmount / months);
   const icon = goal.isNecessity ? "🛡️" : "✨";
-
-  // Check if goal is complete
   const isCompleted = progress >= 100;
+
+  // 4. Find the most recent allocation to show the user when they last contributed
+  const lastAllocation =
+    goal.allocations && goal.allocations.length > 0
+      ? goal.allocations[goal.allocations.length - 1]
+      : null;
+
+  // Helper to convert month number to month name
+  const getMonthName = (monthNumber) => {
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+    return months[monthNumber - 1] || "";
+  };
 
   return (
     <div
-      className={`bg-white p-6 rounded-2xl shadow-sm border ${isCompleted ? "border-success" : "border-base-300/50"} flex flex-col md:flex-row items-center gap-6 hover:shadow-md transition-shadow`}
+      className={`bg-white p-6 rounded-2xl shadow-sm border ${
+        isCompleted ? "border-success" : "border-base-300/50"
+      } flex flex-col md:flex-row items-center gap-6 hover:shadow-md transition-shadow`}
     >
       <div className="w-16 h-16 bg-base-200 rounded-2xl flex items-center justify-center text-3xl shrink-0">
         {isCompleted ? "🏆" : icon}
@@ -38,7 +62,9 @@ const ProjectCard = ({ goal, onEdit, onDelete, onFund }) => {
         <div className="flex justify-between items-center mb-2">
           <h3 className="font-bold text-lg text-base-content">{goal.title}</h3>
           <span
-            className={`text-sm font-semibold ${isCompleted ? "text-success" : "text-primary"}`}
+            className={`text-sm font-semibold ${
+              isCompleted ? "text-success" : "text-primary"
+            }`}
           >
             {progress}%
           </span>
@@ -47,15 +73,27 @@ const ProjectCard = ({ goal, onEdit, onDelete, onFund }) => {
         {/* The Progress Bar */}
         <div className="w-full bg-base-200 rounded-full h-2 mb-2">
           <div
-            className={`h-2 rounded-full transition-all duration-1000 ${isCompleted ? "bg-success" : "bg-primary"}`}
+            className={`h-2 rounded-full transition-all duration-1000 ${
+              isCompleted ? "bg-success" : "bg-primary"
+            }`}
             style={{ width: `${progress}%` }}
           ></div>
         </div>
 
-        <p className="text-sm text-base-content/50">
-          {saved.toLocaleString()} GHS saved out of{" "}
-          {goal.targetAmount.toLocaleString()} GHS
-        </p>
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          <p className="text-sm text-base-content/50">
+            {saved.toLocaleString()} GHS saved out of{" "}
+            {goal.targetAmount.toLocaleString()} GHS
+          </p>
+
+          {/* NEW: Show the last allocation month */}
+          {lastAllocation && (
+            <p className="text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-md">
+              Latest: {lastAllocation.amount} GHS (
+              {getMonthName(lastAllocation.month)} {lastAllocation.year})
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="text-right shrink-0 w-full md:w-auto mt-4 md:mt-0 flex md:flex-col justify-between items-center md:items-end border-t md:border-t-0 md:border-l border-base-200 pt-4 md:pt-0 md:pl-6">
@@ -67,7 +105,7 @@ const ProjectCard = ({ goal, onEdit, onDelete, onFund }) => {
             at {monthlySaving.toLocaleString()} GHS/month
           </span>
 
-          {/* NEW: Fund Button */}
+          {/* Fund Button */}
           <button
             onClick={() => onFund(goal)}
             disabled={isCompleted}

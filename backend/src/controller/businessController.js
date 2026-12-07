@@ -6,28 +6,33 @@ export const createTransactions = async (req, res) => {
     const { type, amount, personName, riskLevel, description, dueDate } =
       req.body;
 
+    // 2. FORCE LOWERCASE (This fixes the bug)
+    const normalizedRisk = riskLevel ? riskLevel.toLowerCase() : "low";
+
     // Bad Debt Provision Logic
     let provisionRate = 0;
     if (riskLevel === "medium") provisionRate = 0.1;
     if (riskLevel === "high") provisionRate = 0.25;
     if (riskLevel === "critical") provisionRate = 0.5;
 
-    const expectedValue = amount - amount * provisionRate;
+    const numericAmount = Number(amount);
+    const expectedValue = numericAmount - numericAmount * provisionRate;
 
     const transaction = await BusinessTransaction.create({
       userId: req.user._id,
       type,
-      amount,
+      amount: numericAmount,
       personName,
-      riskLevel,
+      riskLevel: normalizedRisk,
       description,
       expectedValue,
-      dueDate,
+      dueDate: dueDate || new Date(),
     });
 
     res.status(201).json(transaction);
   } catch (error) {
     res.status(500).json({ message: error.message });
+    console.error("Error creating transaction:", error);
   }
 };
 
@@ -42,6 +47,7 @@ export const getAllTransactions = async (req, res) => {
     res.json(transactions);
   } catch (error) {
     res.status(500).json({ message: error.message });
+    console.error("Error fetching transactions:", error);
   }
 };
 
@@ -79,13 +85,18 @@ export const updateTransaction = async (req, res) => {
       return res.status(401).json({ message: "Not authorized" });
     }
 
-    // Update the fields (default to existing values if not provided in req.body)
+    // Mise à jour des champs (avec sécurité pour dueDate)
     transaction.isPaid = req.body.isPaid ?? transaction.isPaid;
     transaction.amount = req.body.amount ?? transaction.amount;
     transaction.description = req.body.description ?? transaction.description;
     transaction.riskLevel = req.body.riskLevel ?? transaction.riskLevel;
 
-    // If riskLevel changed, recalculate expectedValue
+    // LA LIGNE IMPORTANTE : On met à jour la date si elle est fournie
+    if (req.body.dueDate) {
+      transaction.dueDate = req.body.dueDate;
+    }
+
+    // Si le riskLevel a changé, on recalcule le expectedValue
     if (req.body.riskLevel) {
       let provisionRate = 0;
       if (transaction.riskLevel === "medium") provisionRate = 0.1;
@@ -98,8 +109,8 @@ export const updateTransaction = async (req, res) => {
     const updatedTransaction = await transaction.save();
     res.json(updatedTransaction);
   } catch (error) {
+    console.log("Error updating transaction:", error);
     res.status(500).json({ message: error.message });
-    console.error("Error updating transaction:", error);
   }
 };
 

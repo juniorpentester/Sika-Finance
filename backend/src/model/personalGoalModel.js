@@ -26,6 +26,14 @@ const personalGoalSchema = new mongoose.Schema(
     },
     customMonths: { type: Number, default: null },
     isPurchased: { type: Boolean, default: false },
+    allocations: [
+      {
+        amount: { type: Number, required: true },
+        month: { type: Number, required: true }, // e.g., 1 for January
+        year: { type: Number, required: true }, // e.g., 2026
+        date: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true },
 );

@@ -66,3 +66,25 @@ export const getVictories = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+// @desc    Delete a victory
+export const deleteVictory = async (req, res) => {
+  try {
+    const victory = await Victory.findById(req.params.id);
+
+    if (!victory) {
+      return res.status(404).json({ message: "Victory not found" });
+    }
+
+    // Security check: Ensure the user owns this victory
+    if (victory.userId.toString() !== req.user._id.toString()) {
+      return res.status(401).json({ message: "Not authorized" });
+    }
+
+    await victory.deleteOne();
+    res.json({ message: "Victory removed" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+    console.error("Error deleting victory:", error);
+  }
+};

@@ -12,6 +12,7 @@ const PersonalVictories = () => {
     isLoading,
     isSubmitting,
     addNewVictory,
+    removeVictory,
   } = useVictories();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -25,7 +26,7 @@ const PersonalVictories = () => {
 
   return (
     <div className="max-w-3xl mx-auto">
-      {/* Emotional Header */}
+      {/* ... Header ... */}
       <div className="text-center mb-10">
         <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4 text-secondary">
           <Sparkles size={32} />
@@ -45,7 +46,6 @@ const PersonalVictories = () => {
         </p>
       </div>
 
-      {/* The Main Action Button */}
       <button
         onClick={() => setIsModalOpen(true)}
         className="btn btn-secondary w-full h-16 rounded-2xl text-lg mb-12 shadow-lg shadow-secondary/30 group flex justify-between px-8"
@@ -59,7 +59,6 @@ const PersonalVictories = () => {
         />
       </button>
 
-      {/* History Log */}
       <div className="space-y-4">
         <div className="flex justify-between items-center mb-2 px-2">
           <h3 className="font-bold text-base-content text-lg">Victory Log</h3>
@@ -76,15 +75,16 @@ const PersonalVictories = () => {
           victories.map((victory) => (
             <VictoryItem
               key={victory._id}
+              id={victory._id} // <--- 3. PASS THE ID HERE
               title={victory.description}
               time={new Date(victory.createdAt).toLocaleDateString()}
               amount={victory.amount}
+              onDelete={removeVictory} // <--- 4. PASS THE FUNCTION DIRECTLY
             />
           ))
         )}
       </div>
 
-      {/* The Modal */}
       <VictoryModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

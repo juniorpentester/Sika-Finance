@@ -16,7 +16,6 @@ export const useBusiness = () => {
 
   const fetchBusinessData = async () => {
     try {
-      // Points to: GET /api/business/stats
       const response = await api.get("/business/stats");
       setTransactions(response.data.transactions);
       setStats(response.data.stats);
@@ -34,7 +33,6 @@ export const useBusiness = () => {
   const addTransaction = async (data) => {
     setIsSubmitting(true);
     try {
-      // Points to: POST /api/business
       await api.post("/business", data);
       toast.success("Transaction added successfully!");
       await fetchBusinessData();
@@ -49,12 +47,38 @@ export const useBusiness = () => {
 
   const markPaid = async (id) => {
     try {
-      // Points to: PUT /api/business/:id
       await api.put(`/business/${id}`, { isPaid: true });
       toast.success("Marked as paid!");
       await fetchBusinessData();
     } catch (error) {
       toast.error("Failed to update transaction.");
+    }
+  };
+
+  // --- NEW: Edit Transaction ---
+  const editTransaction = async (id, updatedData) => {
+    setIsSubmitting(true);
+    try {
+      await api.put(`/business/${id}`, updatedData);
+      toast.success("Transaction updated!");
+      await fetchBusinessData();
+      return true;
+    } catch (error) {
+      toast.error("Failed to update transaction.");
+      return false;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // --- NEW: Delete Transaction ---
+  const removeTransaction = async (id) => {
+    try {
+      await api.delete(`/business/${id}`);
+      toast.success("Transaction deleted.");
+      await fetchBusinessData();
+    } catch (error) {
+      toast.error("Failed to delete transaction.");
     }
   };
 
@@ -65,5 +89,7 @@ export const useBusiness = () => {
     isSubmitting,
     addTransaction,
     markPaid,
+    editTransaction,
+    removeTransaction,
   };
 };

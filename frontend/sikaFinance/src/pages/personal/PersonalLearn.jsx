@@ -3,33 +3,36 @@ import {
   GraduationCap,
   TrendingUp,
   ShieldAlert,
-  Sparkles,
-  ArrowRight,
+  Landmark,
+  PiggyBank,
+  Briefcase,
+  AlertCircle,
+  Shield,
+  Zap,
+  ExternalLink,
+  BookOpen,
 } from "lucide-react";
 
 const PersonalLearn = () => {
   // State for the TVM Calculator
-  const [monthlySaving, setMonthlySaving] = useState(200);
+  const [presentValue, setPresentValue] = useState(500);
   const [years, setYears] = useState(5);
-  const [interestRate, setInterestRate] = useState(10);
+  const [interestRate, setInterestRate] = useState(15);
 
-  // Time Value of Money Calculation (Compound Interest Formula)
-  // Future Value = P * (((1 + r)^n - 1) / r)
+  // The Correct TVM Formula: FV = PV * (1 + r)^t
   const calculateFutureValue = () => {
-    const r = interestRate / 100 / 12; // monthly rate
-    const n = years * 12; // total months
-    if (r === 0) return monthlySaving * n;
-    return monthlySaving * ((Math.pow(1 + r, n) - 1) / r);
+    const r = interestRate / 100;
+    const futureValue = presentValue * Math.pow(1 + r, years);
+    return Math.round(futureValue);
   };
 
-  const futureValue = Math.round(calculateFutureValue());
-  const totalInvested = monthlySaving * years * 12;
-  const interestEarned = futureValue - totalInvested;
+  const futureValue = calculateFutureValue();
+  const interestEarned = futureValue - presentValue;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10 pb-12">
+    <div className="max-w-4xl mx-auto space-y-12 pb-12">
       {/* Page Header */}
-      <div className="text-center mb-12">
+      <div className="text-center mb-8">
         <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 text-primary">
           <GraduationCap size={32} />
         </div>
@@ -37,23 +40,88 @@ const PersonalLearn = () => {
           Master Your Money.
         </h2>
         <p className="text-lg text-base-content/60 max-w-2xl mx-auto">
-          Financial freedom isn't about how much you make; it's about how much
-          you keep and how hard your money works for you.
+          Financial freedom isn't about how much you make; it's about how you
+          structure it. Let's build your personal treasury.
         </p>
       </div>
 
-      {/* Interactive TVM Calculator */}
+      {/* --- PART 1: THE 3-ACCOUNT SYSTEM --- */}
+      <div>
+        <h3 className="text-2xl font-bold text-base-content mb-6">
+          The 3-Account Architecture
+        </h3>
+        <p className="text-base-content/70 mb-6">
+          Just like a business, you need a treasury. Every cedi you earn should
+          flow into one of these three distinct buckets.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Account 1: Savings/Free Money */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-300/50">
+            <div className="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center mb-4">
+              <PiggyBank size={24} />
+            </div>
+            <h4 className="font-bold text-lg mb-2">1. The Savings Account</h4>
+            <p className="text-sm text-base-content/70 mb-3">
+              This is your <strong>Free Money</strong>. After paying yourself a
+              salary and deducting fixed charges, this is what you use to fund
+              your personal projects (laptops, clothes, outings).
+            </p>
+            <span className="text-xs font-bold text-primary bg-primary/5 px-2 py-1 rounded">
+              Used in: Projects Page
+            </span>
+          </div>
+
+          {/* Account 2: Investment */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-300/50">
+            <div className="w-12 h-12 bg-success/10 text-success rounded-xl flex items-center justify-center mb-4">
+              <TrendingUp size={24} />
+            </div>
+            <h4 className="font-bold text-lg mb-2">2. Long-Term Investment</h4>
+            <p className="text-sm text-base-content/70 mb-3">
+              This is your <strong>Wealth Engine</strong>.{" "}
+              <span className="text-error font-bold">
+                Money sitting idle here does not grow.
+              </span>{" "}
+              It must be deployed into assets to generate revenue.
+            </p>
+            <span className="text-xs font-bold text-success bg-success/5 px-2 py-1 rounded">
+              Used in: TVM Calculator
+            </span>
+          </div>
+
+          {/* Account 3: Emergency */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-300/50">
+            <div className="w-12 h-12 bg-secondary/10 text-secondary rounded-xl flex items-center justify-center mb-4">
+              <ShieldAlert size={24} />
+            </div>
+            <h4 className="font-bold text-lg mb-2">3. Emergency Fund</h4>
+            <p className="text-sm text-base-content/70 mb-3">
+              This is your <strong>Safety Net</strong>. It covers unexpected
+              life events (medical bills, job loss). It is mandatory (10%) and
+              must be kept in highly liquid, safe assets.
+            </p>
+            <span className="text-xs font-bold text-secondary bg-secondary/5 px-2 py-1 rounded">
+              Used in: Protection Step
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* --- PART 2: THE TVM CALCULATOR --- */}
       <div className="bg-white rounded-3xl p-8 shadow-sm border border-base-300/50">
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-4">
           <TrendingUp className="text-primary" size={28} />
           <h3 className="text-2xl font-bold text-base-content">
-            The Magic of Compounding (TVM)
+            The Time Value of Money (TVM)
           </h3>
         </div>
         <p className="text-base-content/70 mb-8">
-          The Time Value of Money means that a Cedi today is worth more than a
-          Cedi tomorrow. If you invest your money, it grows over time through
-          compound interest. Move the sliders to see your money grow.
+          Now look at your <strong>Long-Term Investment Account</strong>. The
+          TVM means a Cedi today is worth more than a Cedi tomorrow. If you
+          invest your <strong>10% mandatory investment</strong> into an asset,
+          it grows exponentially. Move the sliders to see your Future Value
+          (FV).
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -61,31 +129,31 @@ const PersonalLearn = () => {
           <div className="space-y-6">
             <div>
               <label className="flex justify-between text-sm font-medium mb-2">
-                <span>Monthly Investment</span>
+                <span>Present Value (Your 10% Investment)</span>
                 <span className="text-primary font-bold">
-                  {monthlySaving} GHS
+                  {presentValue.toLocaleString()} GHS
                 </span>
               </label>
               <input
                 type="range"
-                min="50"
-                max="2000"
-                step="50"
-                value={monthlySaving}
-                onChange={(e) => setMonthlySaving(Number(e.target.value))}
+                min="100"
+                max="10000"
+                step="100"
+                value={presentValue}
+                onChange={(e) => setPresentValue(Number(e.target.value))}
                 className="range range-primary"
               />
             </div>
 
             <div>
               <label className="flex justify-between text-sm font-medium mb-2">
-                <span>Years to Invest</span>
+                <span>Years Invested</span>
                 <span className="text-primary font-bold">{years} Years</span>
               </label>
               <input
                 type="range"
                 min="1"
-                max="20"
+                max="30"
                 step="1"
                 value={years}
                 onChange={(e) => setYears(Number(e.target.value))}
@@ -95,13 +163,13 @@ const PersonalLearn = () => {
 
             <div>
               <label className="flex justify-between text-sm font-medium mb-2">
-                <span>Expected Interest Rate</span>
+                <span>Expected Interest Rate (T-Bill)</span>
                 <span className="text-primary font-bold">{interestRate}%</span>
               </label>
               <input
                 type="range"
                 min="5"
-                max="25"
+                max="30"
                 step="1"
                 value={interestRate}
                 onChange={(e) => setInterestRate(Number(e.target.value))}
@@ -112,7 +180,9 @@ const PersonalLearn = () => {
 
           {/* Results */}
           <div className="bg-primary/5 rounded-2xl p-6 flex flex-col justify-center border border-primary/10">
-            <p className="text-sm text-base-content/60 mb-1">Future Value</p>
+            <p className="text-sm text-base-content/60 mb-1">
+              Future Value (FV)
+            </p>
             <h4 className="text-4xl font-bold text-primary mb-4">
               {futureValue.toLocaleString()}{" "}
               <span className="text-xl">GHS</span>
@@ -120,9 +190,9 @@ const PersonalLearn = () => {
 
             <div className="space-y-2 text-sm text-base-content/70 border-t border-primary/10 pt-4">
               <div className="flex justify-between">
-                <span>Total Invested:</span>
+                <span>Present Value (PV):</span>
                 <span className="font-bold text-base-content">
-                  {totalInvested.toLocaleString()} GHS
+                  {presentValue.toLocaleString()} GHS
                 </span>
               </div>
               <div className="flex justify-between text-success">
@@ -136,62 +206,109 @@ const PersonalLearn = () => {
         </div>
       </div>
 
-      {/* Learning Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Card 1: The Sika Method */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-300/50">
-          <div className="w-10 h-10 bg-success/10 text-success rounded-xl flex items-center justify-center mb-4">
-            <ShieldAlert size={20} />
-          </div>
-          <h4 className="font-bold text-lg mb-2">Why protect 20% first?</h4>
-          <p className="text-sm text-base-content/70">
-            The "Pay Yourself First" principle is the golden rule of finance. By
-            moving 20% of your income (10% to an emergency fund, 10% to
-            investments) before you pay bills, you ensure that your future self
-            is taken care of, no matter what happens today.
-          </p>
-        </div>
+      {/* --- PART 3: HOW TO INVEST --- */}
+      <div className="space-y-6">
+        <h3 className="text-2xl font-bold text-base-content">
+          How to find Investment Opportunities
+        </h3>
+        <p className="text-base-content/70 mb-4">
+          Now that you have money in your Investment Account, where do you put
+          it? Here are the 3 most common options in Ghana, ranked by risk.
+        </p>
 
-        {/* Card 2: Treasury Bills */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-base-300/50">
-          <div className="w-10 h-10 bg-secondary/10 text-secondary rounded-xl flex items-center justify-center mb-4">
-            <Sparkles size={20} />
-          </div>
-          <h4 className="font-bold text-lg mb-2">What is a Treasury Bill?</h4>
-          <p className="text-sm text-base-content/70">
-            A Treasury Bill (T-Bill) is a safe way to invest your money with the
-            government for a short period (usually 91, 182, or 364 days). You
-            buy it at a discount, and when it matures, you get the full amount
-            back plus interest. It is the safest way to beat inflation in Ghana.
-          </p>
-        </div>
-
-        {/* Card 3: The Rule of 72 */}
-        <div className="bg-primary text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
-          <div className="relative z-10">
-            <h4 className="font-bold text-lg mb-2">The Rule of 72</h4>
-            <p className="text-sm text-white/80 mb-4">
-              Want to know how long it will take to double your money? Just
-              divide 72 by your annual interest rate.
-            </p>
-            <div className="bg-white/10 p-3 rounded-xl text-center font-mono text-sm backdrop-blur-sm">
-              72 ÷ 10% Interest = 7.2 Years
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Low Risk */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-success/30">
+            <div className="flex items-center gap-2 text-success mb-3">
+              <Shield size={20} />
+              <span className="font-bold text-sm uppercase">Low Risk</span>
             </div>
+            <h4 className="font-bold mb-2">Treasury Bills (T-Bills)</h4>
+            <p className="text-sm text-base-content/70 mb-3">
+              Loans you give to the Government of Ghana. Backed by the state.
+              Currently offering ~15-25% interest.
+            </p>
+            <span className="text-xs font-medium text-success">
+              Best for: Emergency Funds
+            </span>
+          </div>
+
+          {/* Medium Risk */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-warning/30">
+            <div className="flex items-center gap-2 text-warning mb-3">
+              <Zap size={20} />
+              <span className="font-bold text-sm uppercase">Medium Risk</span>
+            </div>
+            <h4 className="font-bold mb-2">Mutual Funds</h4>
+            <p className="text-sm text-base-content/70 mb-3">
+              A pool of money managed by professionals. They invest in a mix of
+              stocks and bonds. Returns vary.
+            </p>
+            <span className="text-xs font-medium text-warning">
+              Best for: Long-Term goals
+            </span>
+          </div>
+
+          {/* High Risk */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-error/30">
+            <div className="flex items-center gap-2 text-error mb-3">
+              <AlertCircle size={20} />
+              <span className="font-bold text-sm uppercase">High Risk</span>
+            </div>
+            <h4 className="font-bold mb-2">Stocks / Crypto</h4>
+            <p className="text-sm text-base-content/70 mb-3">
+              Buying shares in companies (GSE) or digital assets. High potential
+              returns, but you can lose your money.
+            </p>
+            <span className="text-xs font-medium text-error">
+              Best for: Aggressive growth
+            </span>
           </div>
         </div>
+      </div>
 
-        {/* Card 4: CTA */}
-        <div className="bg-base-200 p-6 rounded-2xl border border-base-300/50 flex flex-col justify-center">
-          <h4 className="font-bold text-lg mb-2">Ready to grow?</h4>
-          <p className="text-sm text-base-content/70 mb-4">
-            Now that you understand the power of time and money, let's look at
-            your own numbers.
-          </p>
+      {/* --- PART 4: WHERE TO LEARN MORE --- */}
+      <div className="bg-base-200 p-6 rounded-2xl border border-base-300/50">
+        <div className="flex items-center gap-3 mb-4">
+          <BookOpen className="text-primary" size={24} />
+          <h4 className="font-bold text-lg">Continue Learning</h4>
+        </div>
+        <p className="text-sm text-base-content/70 mb-4">
+          Before you invest, always do your own research. Here are trusted
+          resources in Ghana:
+        </p>
+
+        <div className="space-y-3">
           <a
-            href="/personal/overview"
-            className="btn btn-sm btn-primary w-fit rounded-lg"
+            href="https://www.bog.gov.gh"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between p-3 bg-white rounded-xl hover:bg-base-100 transition-colors border border-base-300"
           >
-            Go to Overview <ArrowRight size={16} className="ml-1" />
+            <span className="font-medium text-sm">
+              Bank of Ghana (T-Bill Rates)
+            </span>
+            <ExternalLink size={16} className="text-primary" />
+          </a>
+          <a
+            href="https://sec.gov.gh"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between p-3 bg-white rounded-xl hover:bg-base-100 transition-colors border border-base-300"
+          >
+            <span className="font-medium text-sm">
+              Securities & Exchange Commission (Licensed Dealers)
+            </span>
+            <ExternalLink size={16} className="text-primary" />
+          </a>
+          <a
+            href="https://gse.com.gh"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between p-3 bg-white rounded-xl hover:bg-base-100 transition-colors border border-base-300"
+          >
+            <span className="font-medium text-sm">Ghana Stock Exchange</span>
+            <ExternalLink size={16} className="text-primary" />
           </a>
         </div>
       </div>

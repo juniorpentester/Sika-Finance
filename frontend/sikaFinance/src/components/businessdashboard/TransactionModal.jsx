@@ -7,23 +7,35 @@ const TransactionModal = ({
   onSubmit,
   isSubmitting,
   type,
+  initialData,
 }) => {
   const [personName, setPersonName] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
-  const [riskLevel, setRiskLevel] = useState("Low");
+  const [riskLevel, setRiskLevel] = useState("low");
   const [dueDate, setDueDate] = useState("");
 
-  // Reset fields when the modal opens
+  // Load data if we are editing
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && initialData) {
+      setPersonName(initialData.personName);
+      setAmount(initialData.amount);
+      setDescription(initialData.description || "");
+      setRiskLevel(initialData.riskLevel || "low");
+      // Format date for the input (YYYY-MM-DD)
+      setDueDate(
+        initialData.dueDate
+          ? new Date(initialData.dueDate).toISOString().split("T")[0]
+          : "",
+      );
+    } else if (isOpen) {
       setPersonName("");
       setAmount("");
       setDescription("");
-      setRiskLevel("Low");
+      setRiskLevel("low");
       setDueDate("");
     }
-  }, [isOpen]);
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -36,7 +48,7 @@ const TransactionModal = ({
       personName,
       amount: Number(amount),
       description,
-      riskLevel: isReceivable ? riskLevel : "Low", // Payables don't have risk levels
+      riskLevel: isReceivable ? riskLevel : "low",
       dueDate,
     });
     if (success) onClose();
@@ -59,13 +71,11 @@ const TransactionModal = ({
         </div>
 
         <h2 className="text-2xl font-bold text-base-content mb-2">
-          Add {isReceivable ? "Receivable" : "Payable"}
+          {initialData ? "Edit" : "Add"}{" "}
+          {isReceivable ? "Receivable" : "Payable"}
         </h2>
-        <p className="text-base-content/60 mb-6 text-sm">
-          {isReceivable ? "Who owes you money?" : "Who do you owe money to?"}
-        </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-6">
           <div>
             <label className="label pb-1">
               <span className="label-text font-medium text-sm">
@@ -127,7 +137,6 @@ const TransactionModal = ({
             />
           </div>
 
-          {/* Only show Risk Level for Receivables */}
           {isReceivable && (
             <div className="bg-base-200/50 p-4 rounded-xl">
               <label className="label pb-1">
@@ -140,10 +149,10 @@ const TransactionModal = ({
                 onChange={(e) => setRiskLevel(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-base-300 outline-none focus:ring-2 focus:ring-primary/50"
               >
-                <option value="Low">Low Risk</option>
-                <option value="Medium">Medium Risk</option>
-                <option value="High">High Risk</option>
-                <option value="Critical">Critical Risk</option>
+                <option value="low">Low Risk</option>
+                <option value="medium">Medium Risk</option>
+                <option value="high">High Risk</option>
+                <option value="critical">Critical Risk</option>
               </select>
             </div>
           )}
@@ -155,6 +164,8 @@ const TransactionModal = ({
           >
             {isSubmitting ? (
               <span className="loading loading-spinner loading-sm"></span>
+            ) : initialData ? (
+              "Save Changes"
             ) : (
               "Save Transaction"
             )}
